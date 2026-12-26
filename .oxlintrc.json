@@ -1,0 +1,6 @@
+// This repo follows its own shared rules.
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": ["./oxlintrc.json"],
+  "env": { "browser": false, "node": true }
+}

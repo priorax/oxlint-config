@@ -1,0 +1,554 @@
+// The rules every project shares. A project extends this file and keeps only what is its own (see README.md).
+//
+// The base is Airbnb's published style guide (eslint-config-airbnb-base 15.0.0, eslint-config-airbnb 19.0.4, with its
+// hooks rules), run by oxlint. Every rule of theirs that oxlint has is listed with Airbnb's own options. Anything changed
+// or left out says why on the line above it. Our own limits come last.
+//
+// Airbnb rules oxlint doesn't have, and what does their job:
+// - Layout (indent, quotes, semi, comma-dangle, max-len, JSX spacing and so on): Prettier, in the same command.
+// - consistent-return, no-dupe-args, no-octal, import/no-unresolved, react/no-typos, react/no-deprecated, react/prop-types,
+//   react/require-default-props and the other prop type rules: the TypeScript compiler in strict mode, in the same command.
+// - Rules for class components (react/sort-comp, react/no-unused-state and so on): components are functions.
+// - camelcase: servers often answer in snake_case, so names from them are too. Everything else is renamed as it's read.
+// - no-restricted-syntax: Airbnb bans for...of because old browsers needed a large library for it. These don't.
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["import", "react", "jsx-a11y", "typescript", "unicorn"],
+  "jsPlugins": ["./plugin.js"],
+  "env": { "browser": true, "es2024": true },
+  // oxlint's own list of outright mistakes, on top of Airbnb's
+  "categories": { "correctness": "error" },
+  "options": { "reportUnusedDisableDirectives": "error" },
+  "rules": {
+    // ---- Airbnb: best practices
+    "array-callback-return": ["error", { "allowImplicit": true }],
+    "block-scoped-var": "error",
+    "curly": ["error", "multi-line"],
+    "default-case": ["error", { "commentPattern": "^no default$" }],
+    "default-case-last": "error",
+    "default-param-last": "error",
+    "eqeqeq": ["error", "always", { "null": "ignore" }],
+    "grouped-accessor-pairs": "error",
+    "guard-for-in": "error",
+    "max-classes-per-file": ["error", 1],
+    "no-alert": "error",
+    "no-caller": "error",
+    "no-case-declarations": "error",
+    "no-constructor-return": "error",
+    "no-else-return": ["error", { "allowElseIf": false }],
+    "no-empty-function": ["error", { "allow": ["arrowFunctions", "functions", "methods"] }],
+    "no-empty-pattern": "error",
+    "no-eval": "error",
+    "no-extend-native": "error",
+    "no-extra-bind": "error",
+    "no-extra-label": "error",
+    "no-fallthrough": "error",
+    "no-global-assign": ["error", { "exceptions": [] }],
+    "no-implied-eval": "error",
+    "no-iterator": "error",
+    "no-labels": ["error", { "allowLoop": false, "allowSwitch": false }],
+    "no-lone-blocks": "error",
+    "no-loop-func": "error",
+    "no-multi-str": "error",
+    "no-new": "error",
+    "no-new-func": "error",
+    "no-new-wrappers": "error",
+    "no-nonoctal-decimal-escape": "error",
+    "no-param-reassign": [
+      "error",
+      {
+        "props": true,
+        "ignorePropertyModificationsFor": [
+          "acc",
+          "accumulator",
+          "e",
+          "ctx",
+          "context",
+          "req",
+          "request",
+          "res",
+          "response",
+          "$scope",
+          "staticContext"
+        ]
+      }
+    ],
+    "no-proto": "error",
+    "no-redeclare": "error",
+    "no-restricted-properties": [
+      "error",
+      { "object": "arguments", "property": "callee", "message": "arguments.callee is deprecated" },
+      {
+        "object": "global",
+        "property": "isFinite",
+        "message": "Please use Number.isFinite instead"
+      },
+      { "object": "self", "property": "isFinite", "message": "Please use Number.isFinite instead" },
+      {
+        "object": "window",
+        "property": "isFinite",
+        "message": "Please use Number.isFinite instead"
+      },
+      { "object": "global", "property": "isNaN", "message": "Please use Number.isNaN instead" },
+      { "object": "self", "property": "isNaN", "message": "Please use Number.isNaN instead" },
+      { "object": "window", "property": "isNaN", "message": "Please use Number.isNaN instead" },
+      { "property": "__defineGetter__", "message": "Please use Object.defineProperty instead." },
+      { "property": "__defineSetter__", "message": "Please use Object.defineProperty instead." },
+      {
+        "object": "Math",
+        "property": "pow",
+        "message": "Use the exponentiation operator (**) instead."
+      }
+    ],
+    "no-return-assign": ["error", "always"],
+    "no-script-url": "error",
+    "no-self-assign": ["error", { "props": true }],
+    "no-self-compare": "error",
+    "no-sequences": "error",
+    "no-throw-literal": "error",
+    "no-unused-expressions": [
+      "error",
+      { "allowShortCircuit": false, "allowTernary": false, "allowTaggedTemplates": false }
+    ],
+    "no-unused-labels": "error",
+    "no-useless-catch": "error",
+    "no-useless-concat": "error",
+    "no-useless-escape": "error",
+    "no-useless-return": "error",
+    "no-void": "error",
+    "no-with": "error",
+    "prefer-promise-reject-errors": ["error", { "allowEmptyReject": true }],
+    "prefer-regex-literals": ["error", { "disallowRedundantWrapping": true }],
+    "radix": "error",
+    "vars-on-top": "error",
+    "yoda": "error",
+    // ---- Airbnb: React
+    "class-methods-use-this": [
+      "error",
+      {
+        "exceptMethods": [
+          "render",
+          "getInitialState",
+          "getDefaultProps",
+          "getChildContext",
+          "componentWillMount",
+          "UNSAFE_componentWillMount",
+          "componentDidMount",
+          "componentWillReceiveProps",
+          "UNSAFE_componentWillReceiveProps",
+          "shouldComponentUpdate",
+          "componentWillUpdate",
+          "UNSAFE_componentWillUpdate",
+          "componentDidUpdate",
+          "componentWillUnmount",
+          "componentDidCatch",
+          "getSnapshotBeforeUpdate"
+        ]
+      }
+    ],
+    "no-underscore-dangle": [
+      "error",
+      {
+        "allow": ["__REDUX_DEVTOOLS_EXTENSION_COMPOSE__"],
+        "allowAfterThis": false,
+        "allowAfterSuper": false,
+        "enforceInMethodNames": true
+      }
+    ],
+    "react/jsx-boolean-value": ["error", "never", { "always": [] }],
+    "react/jsx-no-duplicate-props": "error",
+    "react/jsx-no-undef": "error",
+    "react/jsx-pascal-case": ["error", { "allowAllCaps": true, "ignore": [] }],
+    "react/no-danger": "error",
+    "react/no-did-update-set-state": "error",
+    "react/no-will-update-set-state": "error",
+    "react/no-is-mounted": "error",
+    "react/no-string-refs": "error",
+    "react/no-unknown-property": "error",
+    "react/prefer-es6-class": ["error", "always"],
+    // Left out: today's builds add the import that markup needs, so none is written.
+    "react/react-in-jsx-scope": "off",
+    "react/require-render-return": "error",
+    "react/self-closing-comp": "error",
+    "react/jsx-no-target-blank": ["error", { "enforceDynamicLinks": "always" }],
+    // Airbnb says .jsx: these files are TypeScript.
+    "react/jsx-filename-extension": ["error", { "extensions": [".tsx"] }],
+    "react/jsx-no-comment-textnodes": "error",
+    "react/no-render-return-value": "error",
+    "react/no-find-dom-node": "error",
+    "react/no-danger-with-children": "error",
+    "react/style-prop-object": "error",
+    "react/no-unescaped-entities": "error",
+    "react/no-children-prop": "error",
+    "react/no-array-index-key": "error",
+    "react/void-dom-elements-no-children": "error",
+    "react/no-redundant-should-component-update": "error",
+    "react/jsx-curly-brace-presence": ["error", { "props": "never", "children": "never" }],
+    "react/button-has-type": ["error", { "button": true, "submit": true, "reset": false }],
+    "react/no-this-in-sfc": "error",
+    "react/jsx-fragments": ["error", "syntax"],
+    "react/state-in-constructor": ["error", "always"],
+    "react/jsx-props-no-spreading": [
+      "error",
+      { "html": "enforce", "custom": "enforce", "explicitSpread": "ignore", "exceptions": [] }
+    ],
+    "react/jsx-no-script-url": ["error", [{ "name": "Link", "props": ["to"] }]],
+    // A component that shows only text needs the fragment to be one.
+    "react/jsx-no-useless-fragment": ["error", { "allowExpressions": true }],
+    "react/function-component-definition": [
+      "error",
+      {
+        "namedComponents": ["function-declaration", "function-expression"],
+        "unnamedComponents": "function-expression"
+      }
+    ],
+    "react/jsx-no-constructed-context-values": "error",
+    // A table takes functions that draw a cell or the row underneath. They are called, not mounted as components.
+    "react/no-unstable-nested-components": ["error", { "allowAsProps": true }],
+    "react/no-namespace": "error",
+    // ---- Airbnb: likely mistakes
+    "for-direction": "error",
+    "getter-return": ["error", { "allowImplicit": true }],
+    "no-async-promise-executor": "error",
+    "no-await-in-loop": "error",
+    "no-compare-neg-zero": "error",
+    "no-cond-assign": ["error", "always"],
+    "no-console": "error",
+    "no-constant-condition": "error",
+    "no-control-regex": "error",
+    "no-debugger": "error",
+    "no-dupe-else-if": "error",
+    "no-dupe-keys": "error",
+    "no-duplicate-case": "error",
+    "no-empty": "error",
+    "no-empty-character-class": "error",
+    "no-ex-assign": "error",
+    "no-extra-boolean-cast": "error",
+    "no-func-assign": "error",
+    "no-import-assign": "error",
+    "no-inner-declarations": "error",
+    "no-invalid-regexp": "error",
+    "no-irregular-whitespace": "error",
+    "no-loss-of-precision": "error",
+    "no-misleading-character-class": "error",
+    "no-obj-calls": "error",
+    "no-promise-executor-return": "error",
+    "no-prototype-builtins": "error",
+    "no-regex-spaces": "error",
+    "no-setter-return": "error",
+    "no-sparse-arrays": "error",
+    "no-template-curly-in-string": "error",
+    "no-unexpected-multiline": "error",
+    "no-unreachable": "error",
+    "no-unreachable-loop": ["error", { "ignore": [] }],
+    "no-unsafe-finally": "error",
+    "no-unsafe-negation": "error",
+    "no-unsafe-optional-chaining": ["error", { "disallowArithmeticOperators": true }],
+    "no-useless-backreference": "error",
+    "use-isnan": "error",
+    "valid-typeof": ["error", { "requireStringLiterals": true }],
+    // ---- Airbnb: modern JavaScript
+    "arrow-body-style": ["error", "as-needed", { "requireReturnForObjectLiteral": false }],
+    "constructor-super": "error",
+    "no-class-assign": "error",
+    "no-const-assign": "error",
+    "no-dupe-class-members": "error",
+    "no-restricted-exports": ["error", { "restrictedNamedExports": ["default", "then"] }],
+    "no-this-before-super": "error",
+    "no-useless-computed-key": "error",
+    "no-useless-constructor": "error",
+    "no-useless-rename": [
+      "error",
+      { "ignoreDestructuring": false, "ignoreImport": false, "ignoreExport": false }
+    ],
+    "no-var": "error",
+    "object-shorthand": ["error", "always", { "ignoreConstructors": false, "avoidQuotes": true }],
+    "prefer-arrow-callback": ["error", { "allowNamedFunctions": false, "allowUnboundThis": true }],
+    "prefer-const": ["error", { "destructuring": "any", "ignoreReadBeforeAssign": true }],
+    "prefer-destructuring": [
+      "error",
+      {
+        "VariableDeclarator": { "array": false, "object": true },
+        "AssignmentExpression": { "array": true, "object": false }
+      },
+      { "enforceForRenamedProperties": false }
+    ],
+    "prefer-numeric-literals": "error",
+    "prefer-rest-params": "error",
+    "prefer-spread": "error",
+    "prefer-template": "error",
+    "require-yield": "error",
+    "symbol-description": "error",
+    // ---- Airbnb: imports
+    "import/named": "error",
+    "import/export": "error",
+    "import/no-named-as-default": "error",
+    "import/no-named-as-default-member": "error",
+    "import/no-mutable-exports": "error",
+    "import/no-amd": "error",
+    "import/first": "error",
+    "import/no-duplicates": "error",
+    // Airbnb leaves extensions out: Node and TypeScript need the real file name to find a file without a bundler.
+    "import/extensions": ["error", "always", { "ignorePackages": true }],
+    "import/newline-after-import": "error",
+    // Left out: we use named exports, so each thing has one name wherever it is used.
+    "import/prefer-default-export": "off",
+    "import/no-absolute-path": "error",
+    "import/no-dynamic-require": "error",
+    "import/no-webpack-loader-syntax": "error",
+    "import/no-named-default": "error",
+    "import/no-self-import": "error",
+    "import/no-cycle": "error",
+    // ---- Airbnb: style
+    "func-names": "error",
+    "new-cap": [
+      "error",
+      {
+        "newIsCap": true,
+        "newIsCapExceptions": [],
+        "capIsNew": false,
+        "capIsNewExceptions": ["Immutable.Map", "Immutable.Set", "Immutable.List"]
+      }
+    ],
+    "no-array-constructor": "error",
+    "no-bitwise": "error",
+    "no-continue": "error",
+    "no-lonely-if": "error",
+    "no-multi-assign": "error",
+    "no-nested-ternary": "error",
+    "no-plusplus": "error",
+    "no-unneeded-ternary": ["error", { "defaultAssignment": false }],
+    "one-var": ["error", "never"],
+    "operator-assignment": ["error", "always"],
+    "prefer-exponentiation-operator": "error",
+    "prefer-object-spread": "error",
+    "unicode-bom": ["error", "never"],
+    // ---- Airbnb: variables
+    "no-delete-var": "error",
+    "no-label-var": "error",
+    "no-restricted-globals": [
+      "error",
+      {
+        "name": "isFinite",
+        "message": "Use Number.isFinite instead https://github.com/airbnb/javascript#standard-library--isfinite"
+      },
+      {
+        "name": "isNaN",
+        "message": "Use Number.isNaN instead https://github.com/airbnb/javascript#standard-library--isnan"
+      },
+      "addEventListener",
+      "blur",
+      "close",
+      "closed",
+      "confirm",
+      "defaultStatus",
+      "defaultstatus",
+      "event",
+      "external",
+      "find",
+      "focus",
+      "frameElement",
+      "frames",
+      "history",
+      "innerHeight",
+      "innerWidth",
+      "length",
+      "location",
+      "locationbar",
+      "menubar",
+      "moveBy",
+      "moveTo",
+      "name",
+      "onblur",
+      "onerror",
+      "onfocus",
+      "onload",
+      "onresize",
+      "onunload",
+      "open",
+      "opener",
+      "opera",
+      "outerHeight",
+      "outerWidth",
+      "pageXOffset",
+      "pageYOffset",
+      "parent",
+      "print",
+      "removeEventListener",
+      "resizeBy",
+      "resizeTo",
+      "screen",
+      "screenLeft",
+      "screenTop",
+      "screenX",
+      "screenY",
+      "scroll",
+      "scrollbars",
+      "scrollBy",
+      "scrollTo",
+      "scrollX",
+      "scrollY",
+      "self",
+      "status",
+      "statusbar",
+      "stop",
+      "toolbar",
+      "top"
+    ],
+    "no-shadow": "error",
+    "no-shadow-restricted-names": "error",
+    "no-undef": "error",
+    "no-unused-vars": [
+      "error",
+      { "vars": "all", "args": "after-used", "ignoreRestSiblings": true }
+    ],
+    "no-use-before-define": ["error", { "functions": true, "classes": true, "variables": true }],
+    // ---- Airbnb: accessibility
+    "jsx-a11y/alt-text": [
+      "error",
+      {
+        "elements": ["img", "object", "area", "input[type=\"image\"]"],
+        "img": [],
+        "object": [],
+        "area": [],
+        "input[type=\"image\"]": []
+      }
+    ],
+    "jsx-a11y/anchor-has-content": ["error", { "components": [] }],
+    "jsx-a11y/anchor-is-valid": [
+      "error",
+      {
+        "components": ["Link"],
+        "specialLink": ["to"],
+        "aspects": ["noHref", "invalidHref", "preferButton"]
+      }
+    ],
+    "jsx-a11y/aria-activedescendant-has-tabindex": "error",
+    "jsx-a11y/aria-props": "error",
+    "jsx-a11y/aria-proptypes": "error",
+    "jsx-a11y/aria-role": ["error", { "ignoreNonDOM": false }],
+    "jsx-a11y/aria-unsupported-elements": "error",
+    "jsx-a11y/click-events-have-key-events": "error",
+    "jsx-a11y/control-has-associated-label": [
+      "error",
+      {
+        "labelAttributes": ["label"],
+        "controlComponents": [],
+        "ignoreElements": ["audio", "canvas", "embed", "input", "textarea", "tr", "video"],
+        "ignoreRoles": [
+          "grid",
+          "listbox",
+          "menu",
+          "menubar",
+          "radiogroup",
+          "row",
+          "tablist",
+          "toolbar",
+          "tree",
+          "treegrid"
+        ],
+        "depth": 5
+      }
+    ],
+    "jsx-a11y/heading-has-content": ["error", { "components": [""] }],
+    "jsx-a11y/html-has-lang": "error",
+    "jsx-a11y/iframe-has-title": "error",
+    "jsx-a11y/img-redundant-alt": "error",
+    "jsx-a11y/interactive-supports-focus": "error",
+    // Airbnb wants a control inside its label and linked by id as well. Inside is enough for a screen reader, and rows in a list have no unique id to link by.
+    "jsx-a11y/label-has-associated-control": ["error", { "assert": "either", "depth": 25 }],
+    "jsx-a11y/lang": "error",
+    "jsx-a11y/media-has-caption": ["error", { "audio": [], "video": [], "track": [] }],
+    "jsx-a11y/mouse-events-have-key-events": "error",
+    "jsx-a11y/no-access-key": "error",
+    "jsx-a11y/no-autofocus": ["error", { "ignoreNonDOM": true }],
+    "jsx-a11y/no-distracting-elements": ["error", { "elements": ["marquee", "blink"] }],
+    "jsx-a11y/no-interactive-element-to-noninteractive-role": [
+      "error",
+      { "tr": ["none", "presentation"] }
+    ],
+    "jsx-a11y/no-noninteractive-element-interactions": [
+      "error",
+      { "handlers": ["onClick", "onMouseDown", "onMouseUp", "onKeyPress", "onKeyDown", "onKeyUp"] }
+    ],
+    "jsx-a11y/no-noninteractive-element-to-interactive-role": [
+      "error",
+      {
+        "ul": ["listbox", "menu", "menubar", "radiogroup", "tablist", "tree", "treegrid"],
+        "ol": ["listbox", "menu", "menubar", "radiogroup", "tablist", "tree", "treegrid"],
+        "li": ["menuitem", "option", "row", "tab", "treeitem"],
+        "table": ["grid"],
+        "td": ["gridcell"]
+      }
+    ],
+    "jsx-a11y/no-noninteractive-tabindex": ["error", { "tags": [], "roles": ["tabpanel"] }],
+    "jsx-a11y/no-redundant-roles": "error",
+    "jsx-a11y/no-static-element-interactions": [
+      "error",
+      { "handlers": ["onClick", "onMouseDown", "onMouseUp", "onKeyPress", "onKeyDown", "onKeyUp"] }
+    ],
+    "jsx-a11y/role-has-required-aria-props": "error",
+    "jsx-a11y/role-supports-aria-props": "error",
+    "jsx-a11y/scope": "error",
+    "jsx-a11y/tabindex-no-positive": "error",
+    // ---- Airbnb: React hooks
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    // ---- our own limits
+    // code lines only, as blank lines and comments don't make a file harder to read
+    "max-lines": ["error", { "max": 600, "skipBlankLines": true, "skipComments": true }],
+    // paths through a function: fewer than 10
+    "complexity": ["error", { "max": 9 }],
+    "max-depth": ["error", 3],
+    // no one-letter names. Properties aren't checked: the server names those.
+    "id-length": ["error", { "min": 2, "properties": "never" }],
+    // names that say nothing about what the thing is
+    "id-denylist": [
+      "error",
+      "arr",
+      "build",
+      "cb",
+      "core",
+      "data",
+      "fn",
+      "helper",
+      "helpers",
+      "misc",
+      "obj",
+      "stuff",
+      "temp",
+      "thing",
+      "tmp",
+      "turn",
+      "util",
+      "utils",
+      "val"
+    ],
+    // the first line says what the file is for, and a switched-off rule is named and says why
+    "readable-comments/file-description": "error",
+    "readable-comments/disable-reason": "error",
+    "unicorn/no-abusive-eslint-disable": "error",
+    "typescript/ban-ts-comment": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+
+    // ---- on oxlint's list, but left out
+    // Left out: it takes a method passed in as a variable for GET, and reports the body the other methods send.
+    "unicorn/no-invalid-fetch-options": "off"
+  },
+  "overrides": [
+    {
+      // tests, and the files that only tests use
+      "files": ["**/*.test.ts", "**/*.test.tsx", "**/testing/**", "tests/**"],
+      "rules": {
+        // a test starts from a fresh sample answer and changes the part it's about
+        "no-param-reassign": "off",
+        // ...and passes a component the usual props plus the ones it's about
+        "react/jsx-props-no-spreading": "off",
+        // samples have to match the names a browser or server gives, such as "data"
+        "id-denylist": "off"
+      }
+    }
+  ]
+}

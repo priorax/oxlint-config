@@ -1,0 +1,30 @@
+{
+  "name": "oxlint-config",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The lint rules our projects share: Airbnb's style guide, readability limits and comment rules, run by oxlint",
+  "files": [
+    "oxlintrc.json",
+    "plugin.js"
+  ],
+  "exports": {
+    ".": "./plugin.js",
+    "./oxlintrc.json": "./oxlintrc.json"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc",
+    "lint": "oxlint && prettier --check --log-level warn ."
+  },
+  "peerDependencies": {
+    "oxlint": ">=1.99.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "oxlint": "1.99.0",
+    "prettier": "3.10.3",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
