@@ -9,7 +9,7 @@ accessibility rules, our own readability limits, and two rules about comments.
 
 ## Use it in a project
 
-1. Install a release: `npm install --save-dev --save-exact oxlint "github:priorax/oxlint-config#v1.0.0"`
+1. Install it at a commit, so it only changes when you say so: `npm install --save-dev --save-exact oxlint "github:priorax/oxlint-config#<commit>"`
 2. Extend it in `.oxlintrc.json`:
 
 ```jsonc
@@ -28,5 +28,5 @@ The rules leave layout to Prettier and types to TypeScript in strict mode, so a 
 
 ## Change a rule
 
-Edit it, then run `npm test`, `npm run lint` and `npm run typecheck`. Raise the version in `package.json` and tag the
-commit (`v1.1.0`). Each project gets the change when it moves to the new tag.
+Edit it, then run `npm test`, `npm run lint` and `npm run typecheck`. Each project gets the change
+when it moves to the new commit.
